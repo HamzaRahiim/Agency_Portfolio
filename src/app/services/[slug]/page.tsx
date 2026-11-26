@@ -28,20 +28,40 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
     }
 
     const baseUrl = "https://fastlineagency.com";
+    const absoluteImage = (img: string | undefined, fallback: string) =>
+        img?.startsWith("http") ? img : `${baseUrl}${img || fallback}`;
     const serviceUrl = `${baseUrl}${service.href}`;
 
     // Generate service-specific, keyword-rich metadata
     const isMetaAds = service.title.toLowerCase().includes("meta") || service.title.toLowerCase().includes("ads");
 
-    const serviceTitle = isMetaAds
+    const isDevelopment = service.slug === "web-app-development";
+
+    const serviceTitle = isDevelopment
+        ? `Web & App Development Services | Custom Websites, Web Apps & Mobile Apps`
+        : isMetaAds
         ? `Meta Ads Management Services | Facebook & Instagram Advertising Agency`
         : `Shopify Development Services | Custom Store Setup & Optimization Agency`;
 
-    const serviceDescription = isMetaAds
+    const serviceDescription = isDevelopment
+        ? `Professional web and app development services. Custom websites, web applications, mobile apps and API integrations built with Next.js, React and Node.js — fast, secure and scalable.`
+        : isMetaAds
         ? `Professional Meta Ads management services for Facebook and Instagram. Expert campaign setup, creative strategy, A/B testing, retargeting, and performance optimization. Scale your ad spend with proven Meta advertising strategies.`
         : `Complete Shopify development services including custom theme development, store setup, app integration, payment configuration, and optimization. Launch a high-converting Shopify store tailored to your brand.`;
 
-    const serviceKeywords = isMetaAds
+    const serviceKeywords = isDevelopment
+        ? [
+            "Web Development",
+            "Website Development Services",
+            "Custom Web Application Development",
+            "Mobile App Development",
+            "Next.js Development",
+            "React Development",
+            "Full-Stack Development Agency",
+            "API Integration",
+            "Fast Line Agency",
+        ]
+        : isMetaAds
         ? [
             "Meta Ads Management",
             "Facebook Ads Management",
@@ -86,7 +106,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
             siteName: "Fast Line Agency",
             images: [
                 {
-                    url: `${baseUrl}${service.heroImage || "/og-image.jpg"}`,
+                    url: absoluteImage(service.heroImage, "/og-image.jpg"),
                     width: 1200,
                     height: 630,
                     alt: `${serviceTitle} | Fast Line Agency`,
@@ -99,7 +119,7 @@ export async function generateMetadata({ params }: ServicePageProps): Promise<Me
             card: "summary_large_image",
             title: `${serviceTitle} | Fast Line Agency`,
             description: serviceDescription,
-            images: [`${baseUrl}${service.heroImage || "/twitter-image.jpg"}`],
+            images: [absoluteImage(service.heroImage, "/twitter-image.jpg")],
         },
         robots: {
             index: true,
@@ -136,6 +156,8 @@ export default async function ServicePage({ params }: ServicePageProps) {
 
     // Generate breadcrumb structured data
     const baseUrl = "https://fastlineagency.com";
+    const absoluteImage = (img: string | undefined, fallback: string) =>
+        img?.startsWith("http") ? img : `${baseUrl}${img || fallback}`;
     const serviceUrl = `${baseUrl}${service.href}`;
     const breadcrumbSchema = getBreadcrumbSchema([
         { name: "Home", url: baseUrl },

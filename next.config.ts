@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   /* config options here */
   // Completely disable source maps as recommended in the docs you shared
   // to avoid server-side source-map parsing issues in dev/build.
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
+  },
   productionBrowserSourceMaps: false,
   // Per docs, this top-level flag controls prerender source maps
   // when using cacheComponents / prerendering.

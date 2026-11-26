@@ -13,9 +13,18 @@
       "heroBadge": "Performance Marketing Partner",
       "heroImage": "/services/hero-metaads.jpg",
       "metrics": [
-        { "label": "Managed Ad Spend", "value": "$1M+" },
-        { "label": "Average ROAS", "value": "3.5x" },
-        { "label": "Industries Served", "value": "Fashion, Beauty, Home" }
+        {
+          "label": "Managed Ad Spend",
+          "value": "$1M+"
+        },
+        {
+          "label": "Average ROAS",
+          "value": "3.5x"
+        },
+        {
+          "label": "Industries Served",
+          "value": "Fashion, Beauty, Home"
+        }
       ],
       "painPoints": [
         "Ad accounts spending without clear return or tracking.",
@@ -96,9 +105,18 @@
       "heroBadge": "Shopify Store Specialists",
       "heroImage": "/services/hero-shopify.png",
       "metrics": [
-        { "label": "Stores Built & Optimized", "value": "40+" },
-        { "label": "Average Conversion Lift", "value": "+25%" },
-        { "label": "Implementation Time", "value": "2–6 weeks" }
+        {
+          "label": "Stores Built & Optimized",
+          "value": "40+"
+        },
+        {
+          "label": "Average Conversion Lift",
+          "value": "+25%"
+        },
+        {
+          "label": "Implementation Time",
+          "value": "2–6 weeks"
+        }
       ],
       "painPoints": [
         "Themes that look generic and do not reflect your brand.",
@@ -167,6 +185,102 @@
       "secondaryCtaLabel": "View Store Case Studies"
     },
     {
+      "title": "Web & App Development",
+      "slug": "web-app-development",
+      "category": "Custom Software Development",
+      "description": "Custom websites, web apps and mobile apps built with modern technology — fast, secure, scalable and designed to grow your business.",
+      "icon": "/services/icon-development.svg",
+      "href": "/services/web-app-development",
+      "gradient": "from-indigo-500 to-cyan-500",
+      "heroTitle": "Web & App Development",
+      "heroSubtitle": "From business websites to custom web platforms and mobile apps, we design and build digital products that are fast, reliable and built to scale.",
+      "heroBadge": "Full-Stack Development Team",
+      "heroImage": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80",
+      "metrics": [
+        {
+          "label": "Projects Delivered",
+          "value": "50+"
+        },
+        {
+          "label": "Average Page Speed Score",
+          "value": "90+"
+        },
+        {
+          "label": "Typical Delivery",
+          "value": "3–10 weeks"
+        }
+      ],
+      "painPoints": [
+        "Outdated websites that are slow, hard to update and don't convert visitors.",
+        "Manual business processes that waste hours every week.",
+        "Previous developers who missed deadlines or left code nobody can maintain."
+      ],
+      "solutions": [
+        "Modern, responsive websites built with Next.js and React for speed and SEO.",
+        "Custom web apps, dashboards and integrations that automate your workflows.",
+        "Clean, documented code with clear milestones, regular demos and ongoing support."
+      ],
+      "deliverables": [
+        {
+          "title": "Website Development",
+          "description": "Business websites, landing pages and portfolios that are fast, responsive and SEO-ready."
+        },
+        {
+          "title": "Custom Web Applications",
+          "description": "Dashboards, portals, booking systems and SaaS products tailored to your needs."
+        },
+        {
+          "title": "Mobile App Development",
+          "description": "Cross-platform iOS and Android apps with a smooth, native-like experience."
+        },
+        {
+          "title": "APIs & Integrations",
+          "description": "Payment gateways, CRMs, third-party APIs and backend systems connected seamlessly."
+        }
+      ],
+      "processSteps": [
+        {
+          "title": "Discovery & Planning",
+          "description": "We understand your goals, users and requirements, then define scope, timeline and tech stack."
+        },
+        {
+          "title": "UI/UX Design",
+          "description": "We design wireframes and polished interfaces you can review before any code is written."
+        },
+        {
+          "title": "Development & Testing",
+          "description": "We build in sprints with regular demos, and test thoroughly across devices and browsers."
+        },
+        {
+          "title": "Launch & Support",
+          "description": "We deploy, monitor performance and provide maintenance and improvements after launch."
+        }
+      ],
+      "caseStudies": [
+        {
+          "title": "Service Business Booking Platform",
+          "result": "60% less admin time",
+          "description": "We built a custom booking and client portal that replaced spreadsheets and manual scheduling."
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What technologies do you use?",
+          "answer": "We mainly work with Next.js, React, Node.js, TypeScript and React Native, and choose the stack that best fits your project."
+        },
+        {
+          "question": "How much does a website or app cost?",
+          "answer": "It depends on scope. After a short call we send a clear fixed quote with milestones, so there are no surprises."
+        },
+        {
+          "question": "Do you provide support after launch?",
+          "answer": "Yes. We offer maintenance plans for updates, bug fixes, hosting support and new features."
+        }
+      ],
+      "primaryCtaLabel": "Discuss Your Project",
+      "secondaryCtaLabel": "View Our Work"
+    },
+    {
       "title": "TikTok Ads",
       "slug": "tiktok-ads-management",
       "category": "Paid Social Advertising",
@@ -179,9 +293,18 @@
       "heroBadge": "TikTok Advertising Specialist",
       "heroImage": "/services/hero-tiktok.png",
       "metrics": [
-        { "label": "Campaigns Managed", "value": "50+" },
-        { "label": "Average Campaign ROI", "value": "4.2x" },
-        { "label": "Total Ad Spend Managed", "value": "$2M+" }
+        {
+          "label": "Campaigns Managed",
+          "value": "50+"
+        },
+        {
+          "label": "Average Campaign ROI",
+          "value": "4.2x"
+        },
+        {
+          "label": "Total Ad Spend Managed",
+          "value": "$2M+"
+        }
       ],
       "painPoints": [
         "Ad campaigns not targeted correctly, wasting budget on wrong audiences.",
@@ -262,9 +385,18 @@
       "heroBadge": "Social Media Growth Expert",
       "heroImage": "/services/hero-socialmedia.jpg",
       "metrics": [
-        { "label": "Accounts Managed", "value": "60+" },
-        { "label": "Average Engagement Lift", "value": "+120%" },
-        { "label": "Follower Growth", "value": "5-15% monthly" }
+        {
+          "label": "Accounts Managed",
+          "value": "60+"
+        },
+        {
+          "label": "Average Engagement Lift",
+          "value": "+120%"
+        },
+        {
+          "label": "Follower Growth",
+          "value": "5-15% monthly"
+        }
       ],
       "painPoints": [
         "Inconsistent posting and content that doesn't align with your brand voice.",
@@ -345,9 +477,18 @@
       "heroBadge": "Etsy Shop Optimization Specialist",
       "heroImage": "/services/hero-etsy.jpg",
       "metrics": [
-        { "label": "Shops Launched", "value": "35+" },
-        { "label": "Average Search Visibility", "value": "+180%" },
-        { "label": "Time to First Sale", "value": "2-4 weeks" }
+        {
+          "label": "Shops Launched",
+          "value": "35+"
+        },
+        {
+          "label": "Average Search Visibility",
+          "value": "+180%"
+        },
+        {
+          "label": "Time to First Sale",
+          "value": "2-4 weeks"
+        }
       ],
       "painPoints": [
         "Generic Etsy shop design that doesn't stand out from competitors.",
@@ -428,9 +569,18 @@
       "heroBadge": "TikTok Shop Specialist",
       "heroImage": "/services/hero-tiktok-shop.jfif",
       "metrics": [
-        { "label": "Shops Launched", "value": "30+" },
-        { "label": "Average Conversion Lift", "value": "+18%" },
-        { "label": "Time to Launch", "value": "1–4 weeks" }
+        {
+          "label": "Shops Launched",
+          "value": "30+"
+        },
+        {
+          "label": "Average Conversion Lift",
+          "value": "+18%"
+        },
+        {
+          "label": "Time to Launch",
+          "value": "1–4 weeks"
+        }
       ],
       "painPoints": [
         "Difficulty configuring product catalogs and feeds for TikTok Shop.",
