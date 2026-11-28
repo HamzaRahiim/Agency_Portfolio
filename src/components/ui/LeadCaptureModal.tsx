@@ -8,17 +8,44 @@ import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import { CheckCircle, X } from "lucide-react";
 
+const WHATSAPP_NUMBER = "923062417736"; // +92 306 2417736
+const SUBMITTED_KEY = "fl_lead_submitted";
+const INITIAL_DELAY_MS = 800; // open almost immediately on first load
+const REOPEN_DELAY_MS = 60000; // reopen 1 minute after the user closes it
+
+const BUDGET_OPTIONS = [
+  "Under $500",
+  "$500 – $1,000",
+  "$1,000 – $3,000",
+  "$3,000 – $5,000",
+  "$5,000 – $10,000",
+  "$10,000+",
+];
+
+const hasSubmitted = () => {
+  try {
+    return localStorage.getItem(SUBMITTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const emptyForm = {
+  fullName: "",
+  email: "",
+  phone: "",
+  website: "",
+  message: "",
+  budget: "",
+};
+
 export default function LeadCaptureModal() {
   const { isModalOpen, closeModal } = useModal();
   const [isOpen, setIsOpen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    phone: "",
-    website: "",
-    message: "",
-  });
+  const [submitted, setSubmitted] = useState(false);
+  const [formData, setFormData] = useState(emptyForm);
+  const [customBudget, setCustomBudget] = useState(false);
   const [errors, setErrors] = useState({
     email: "",
     phone: "",
@@ -26,45 +53,31 @@ export default function LeadCaptureModal() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { resolvedTheme } = useTheme();
 
-  // Show modal when triggered from context (Header button)
+  // Show modal when triggered from context (Header button) - always allowed
   useEffect(() => {
     if (isModalOpen) {
       setIsOpen(true);
     }
   }, [isModalOpen]);
 
-  // Auto-show modal after 1 minute (60 seconds) - only if not manually opened
+  // First impression: open right after the page loads (unless already submitted)
   useEffect(() => {
-    let timer: NodeJS.Timeout;
-
-    const showModal = () => {
-      if (!isOpen && !isModalOpen) {
-        setIsOpen(true);
-      }
-    };
-
-    // Show first time after 1 minute (60000ms) only if modal hasn't been opened manually
-    if (!isModalOpen) {
-      timer = setTimeout(showModal, 60000);
+    if (hasSubmitted()) {
+      setSubmitted(true);
+      return;
     }
+    const timer = setTimeout(() => setIsOpen(true), INITIAL_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
-  }, [isOpen, isModalOpen]);
-
-  // Reset timer when modal is closed to show again after 1 minute (only if auto-triggered)
+  // After the user closes it, open again after a delay - never once they've submitted
   useEffect(() => {
-    if (!isOpen && !isModalOpen && !showSuccess) {
-      const timer = setTimeout(() => {
-        if (!isModalOpen) {
-          setIsOpen(true);
-        }
-      }, 60000); // 1 minute (60000ms) after closing
-
-      return () => clearTimeout(timer);
-    }
-  }, [isOpen, isModalOpen, showSuccess]);
+    if (isOpen || isModalOpen || submitted) return;
+    const timer = setTimeout(() => {
+      if (!hasSubmitted()) setIsOpen(true);
+    }, REOPEN_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [isOpen, isModalOpen, submitted]);
 
   // Prevent body scroll when modal is open
   useEffect(() => {
@@ -109,8 +122,6 @@ export default function LeadCaptureModal() {
       ...formData,
       phone: value,
     });
-    // Phone validation (react-phone-input-2 includes country code, so we check for valid format)
-    // Minimum should be country code + at least 7-10 digits
     if (value && value.length < 7) {
       setErrors((prev) => ({ ...prev, phone: "Please enter a valid phone number" }));
     } else {
@@ -118,17 +129,33 @@ export default function LeadCaptureModal() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const selectBudget = (option: string) => {
+    setCustomBudget(false);
+    setFormData((prev) => ({ ...prev, budget: prev.budget === option ? "" : option }));
+  };
+
+  const buildWhatsAppMessage = () => {
+    const lines = [
+      "*New Lead - Free Consultancy Request*",
+      "",
+      `*Name:* ${formData.fullName}`,
+      `*Email:* ${formData.email}`,
+      `*Phone:* +${formData.phone.replace(/^\+/, "")}`,
+      `*Website / Business:* ${formData.website || "-"}`,
+      `*Budget:* ${formData.budget || "-"}`,
+      `*Message:* ${formData.message || "-"}`,
+    ];
+    return lines.join("\n");
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
       setErrors((prev) => ({ ...prev, email: "Please enter a valid email address" }));
       return;
     }
-
-    // Validate phone (react-phone-input-2 includes country code)
     if (!formData.phone || formData.phone.length < 7) {
       setErrors((prev) => ({ ...prev, phone: "Please enter a valid phone number" }));
       return;
@@ -136,59 +163,53 @@ export default function LeadCaptureModal() {
 
     setIsSubmitting(true);
 
+    // Open WhatsApp with all details pre-filled; the user just taps Send.
+    // Opened synchronously in the click handler so browsers don't block the popup.
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+    const win = window.open(waUrl, "_blank");
+    if (win) {
+      win.opener = null;
+    } else {
+      window.location.href = waUrl; // popup blocked - open WhatsApp in this tab
+    }
+
+    // Also send a copy to Formspree (email backup) if configured - doesn't block the user.
     const formspreeEndpoint = process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT;
-
-    if (!formspreeEndpoint) {
-      console.error("Formspree endpoint is not configured");
-      alert("Form submission is not configured. Please contact support.");
-      setIsSubmitting(false);
-      return;
+    if (formspreeEndpoint) {
+      const body = new URLSearchParams({
+        fullName: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        website: formData.website,
+        budget: formData.budget,
+        message: formData.message,
+        _subject: `New Lead from ${formData.fullName}`,
+      });
+      fetch(formspreeEndpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body,
+        keepalive: true,
+      }).catch((error) => console.error("Formspree backup failed:", error));
     }
 
+    // Remember the submission so the popup never shows again for this visitor
     try {
-      // Formspree accepts form-encoded data
-      const formDataToSend = new URLSearchParams();
-      formDataToSend.append('fullName', formData.fullName);
-      formDataToSend.append('email', formData.email);
-      formDataToSend.append('phone', formData.phone);
-      formDataToSend.append('website', formData.website);
-      formDataToSend.append('message', formData.message);
-      formDataToSend.append('_subject', `New Lead from ${formData.fullName}`);
+      localStorage.setItem(SUBMITTED_KEY, "1");
+    } catch {}
+    setSubmitted(true);
 
-      const response = await fetch(formspreeEndpoint, {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-        },
-        body: formDataToSend,
-      });
+    setFormData(emptyForm);
+    setCustomBudget(false);
+    setErrors({ email: "", phone: "" });
+    setIsSubmitting(false);
+    setShowSuccess(true);
 
-      if (!response.ok) {
-        throw new Error('Form submission failed');
-      }
-
-      // Reset form and show success message
-      setFormData({
-        fullName: "",
-        email: "",
-        phone: "",
-        website: "",
-        message: "",
-      });
-      setErrors({ email: "", phone: "" });
-      setShowSuccess(true);
-
-      // Close success modal after 3 seconds and then close main modal
-      setTimeout(() => {
-        setShowSuccess(false);
-        setIsOpen(false);
-      }, 3000);
-    } catch (error) {
-      console.error("Error submitting form:", error);
-      alert("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    setTimeout(() => {
+      setShowSuccess(false);
+      setIsOpen(false);
+      closeModal();
+    }, 3000);
   };
 
   if (!isOpen) return null;
@@ -206,7 +227,7 @@ export default function LeadCaptureModal() {
               </div>
               <h3 className="text-2xl font-bold text-foreground mb-2">Thank You!</h3>
               <p className="text-muted-foreground mb-6">
-                We've received your message and will get back to you soon.
+                Please tap Send in WhatsApp to share your details — we'll get back to you soon.
               </p>
               <button
                 onClick={() => {
@@ -294,7 +315,7 @@ export default function LeadCaptureModal() {
         >
 
           {/* Modal Content */}
-          <div className="p-2 sm:p-3">
+          <div className="p-2 sm:p-3 max-h-[85vh] overflow-y-auto">
             {/* Logo and Close Button Row */}
             <div className="flex items-center justify-between">
               <div className="flex-1"></div>
@@ -327,7 +348,7 @@ export default function LeadCaptureModal() {
             </h2>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-3 pb-10">
+            <form id="lead-form" onSubmit={handleSubmit} className="space-y-3 pb-10">
               {/* Full Name & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-2">
                 <input
@@ -383,14 +404,17 @@ export default function LeadCaptureModal() {
                 </div>
                 <div>
                   <input
-                    type="url"
+                    type="text"
                     id="website"
                     name="website"
                     value={formData.website}
                     onChange={handleChange}
                     className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200"
-                    placeholder="Website (Optional)"
+                    placeholder="Website link or Business name"
                   />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Optional — share your website link, business name or any details about your business.
+                  </p>
                 </div>
               </div>
 
@@ -404,14 +428,67 @@ export default function LeadCaptureModal() {
                 className="w-full px-4 py-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200 resize-none pb-2"
                 placeholder="Message"
               />
+
+              {/* Budget */}
+              <div>
+                <p className="text-sm font-semibold text-foreground mb-2">
+                  Your monthly budget <span className="font-normal text-muted-foreground">(optional)</span>
+                </p>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Budget range">
+                  {BUDGET_OPTIONS.map((option) => {
+                    const active = !customBudget && formData.budget === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        onClick={() => selectBudget(option)}
+                        aria-pressed={active}
+                        className={`px-3 py-1.5 rounded-full text-xs sm:text-sm border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring ${active
+                          ? "border-transparent text-primary-foreground shadow-md"
+                          : "border-border bg-background text-foreground hover:border-primary/60"
+                          }`}
+                        style={active ? { background: "linear-gradient(to right, var(--primary), var(--accent))" } : undefined}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCustomBudget(true);
+                      setFormData((prev) => ({ ...prev, budget: "" }));
+                    }}
+                    aria-pressed={customBudget}
+                    className={`px-3 py-1.5 rounded-full text-xs sm:text-sm border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring ${customBudget
+                      ? "border-primary text-primary bg-primary/10"
+                      : "border-dashed border-border bg-background text-muted-foreground hover:border-primary/60"
+                      }`}
+                  >
+                    Other amount
+                  </button>
+                </div>
+                {customBudget && (
+                  <input
+                    type="text"
+                    name="budget"
+                    value={formData.budget}
+                    onChange={handleChange}
+                    autoFocus
+                    className="mt-2 w-full px-4 py-2.5 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200"
+                    placeholder="Enter your budget, e.g. $2,500/month"
+                  />
+                )}
+              </div>
             </form>
           </div>
 
           {/* Submit Button - Half inside, half outside modal */}
           <div className="absolute bottom-0 left-0 right-0 flex justify-center pointer-events-none" style={{ transform: 'translateY(50%)' }}>
-            <form onSubmit={handleSubmit} className="pointer-events-auto">
+            <div className="pointer-events-auto">
               <button
                 type="submit"
+                form="lead-form"
                 disabled={isSubmitting}
                 className="group flex items-center justify-center gap-2 rounded-lg px-8 py-4 text-base font-bold text-primary-foreground shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 style={{
@@ -472,7 +549,7 @@ export default function LeadCaptureModal() {
                   </>
                 )}
               </button>
-            </form>
+            </div>
           </div>
         </div>
       </div>
