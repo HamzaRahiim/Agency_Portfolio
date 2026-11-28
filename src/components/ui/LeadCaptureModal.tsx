@@ -13,14 +13,26 @@ const SUBMITTED_KEY = "fl_lead_submitted";
 const INITIAL_DELAY_MS = 800; // open almost immediately on first load
 const REOPEN_DELAY_MS = 60000; // reopen 1 minute after the user closes it
 
-const BUDGET_OPTIONS = [
-  "Under $500",
-  "$500 – $1,000",
-  "$1,000 – $3,000",
-  "$3,000 – $5,000",
-  "$5,000 – $10,000",
-  "$10,000+",
-];
+type Currency = "USD" | "PKR";
+
+const BUDGET_OPTIONS: Record<Currency, string[]> = {
+  USD: [
+    "Under $500",
+    "$500 – $1,000",
+    "$1,000 – $3,000",
+    "$3,000 – $5,000",
+    "$5,000 – $10,000",
+    "$10,000+",
+  ],
+  PKR: [
+    "Under Rs 50,000",
+    "Rs 50,000 – 1 Lakh",
+    "Rs 1 – 3 Lakh",
+    "Rs 3 – 5 Lakh",
+    "Rs 5 – 10 Lakh",
+    "Rs 10 Lakh+",
+  ],
+};
 
 const hasSubmitted = () => {
   try {
@@ -46,6 +58,15 @@ export default function LeadCaptureModal() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
   const [customBudget, setCustomBudget] = useState(false);
+  const [currency, setCurrency] = useState<Currency>("USD");
+  const [currencyTouched, setCurrencyTouched] = useState(false);
+
+  const changeCurrency = (next: Currency) => {
+    if (next === currency) return;
+    setCurrency(next);
+    setCustomBudget(false);
+    setFormData((prev) => ({ ...prev, budget: "" }));
+  };
   const [errors, setErrors] = useState({
     email: "",
     phone: "",
@@ -117,11 +138,15 @@ export default function LeadCaptureModal() {
     }
   };
 
-  const handlePhoneChange = (value: string) => {
+  const handlePhoneChange = (value: string, country?: { countryCode?: string }) => {
     setFormData({
       ...formData,
       phone: value,
     });
+    // Pakistani number? Show budget in PKR by default (unless user picked a currency)
+    if (!currencyTouched && !formData.budget) {
+      setCurrency(country?.countryCode === "pk" ? "PKR" : "USD");
+    }
     if (value && value.length < 7) {
       setErrors((prev) => ({ ...prev, phone: "Please enter a valid phone number" }));
     } else {
@@ -142,7 +167,7 @@ export default function LeadCaptureModal() {
       `*Email:* ${formData.email}`,
       `*Phone:* +${formData.phone.replace(/^\+/, "")}`,
       `*Website / Business:* ${formData.website || "-"}`,
-      `*Budget:* ${formData.budget || "-"}`,
+      `*Budget:* ${formData.budget ? (customBudget ? `${formData.budget} (${currency})` : formData.budget) : "-"}`,
       `*Message:* ${formData.message || "-"}`,
     ];
     return lines.join("\n");
@@ -181,7 +206,7 @@ export default function LeadCaptureModal() {
         email: formData.email,
         phone: formData.phone,
         website: formData.website,
-        budget: formData.budget,
+        budget: formData.budget ? `${formData.budget} (${currency})` : "",
         message: formData.message,
         _subject: `New Lead from ${formData.fullName}`,
       });
@@ -201,6 +226,7 @@ export default function LeadCaptureModal() {
 
     setFormData(emptyForm);
     setCustomBudget(false);
+    setCurrencyTouched(false);
     setErrors({ email: "", phone: "" });
     setIsSubmitting(false);
     setShowSuccess(true);
@@ -431,11 +457,32 @@ export default function LeadCaptureModal() {
 
               {/* Budget */}
               <div>
-                <p className="text-sm font-semibold text-foreground mb-2">
-                  Your monthly budget <span className="font-normal text-muted-foreground">(optional)</span>
-                </p>
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <p className="text-sm font-semibold text-foreground">
+                    Your monthly budget <span className="font-normal text-muted-foreground">(optional)</span>
+                  </p>
+                  <div className="inline-flex rounded-full border border-border p-0.5" role="group" aria-label="Currency">
+                    {(["USD", "PKR"] as Currency[]).map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => {
+                          setCurrencyTouched(true);
+                          changeCurrency(c);
+                        }}
+                        aria-pressed={currency === c}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-ring ${currency === c
+                          ? "bg-primary text-primary-foreground shadow"
+                          : "text-muted-foreground hover:text-foreground"
+                          }`}
+                      >
+                        {c === "USD" ? "$ USD" : "Rs PKR"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Budget range">
-                  {BUDGET_OPTIONS.map((option) => {
+                  {BUDGET_OPTIONS[currency].map((option) => {
                     const active = !customBudget && formData.budget === option;
                     return (
                       <button
@@ -476,7 +523,7 @@ export default function LeadCaptureModal() {
                     onChange={handleChange}
                     autoFocus
                     className="mt-2 w-full px-4 py-2.5 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200"
-                    placeholder="Enter your budget, e.g. $2,500/month"
+                    placeholder={currency === "USD" ? "Enter your budget, e.g. $2,500/month" : "Enter your budget, e.g. Rs 75,000/month"}
                   />
                 )}
               </div>
