@@ -469,6 +469,11 @@ export default function CaseStudiesSection() {
                       priority={image.id === 1}
                       style={{ willChange: "transform, filter" }}
                     />
+                    {image.caption && (
+                      <p className="px-4 py-3 text-center text-xs sm:text-sm font-medium text-muted-foreground border-t border-border bg-card">
+                        {image.caption}
+                      </p>
+                    )}
                   </div>
                 </CarouselItem>
                 ))

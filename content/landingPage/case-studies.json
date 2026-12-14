@@ -3,23 +3,26 @@
     {
       "id": 1,
       "src": "/landingpage/sale1.png",
-      "alt": "Case Study 1 - Sales Analytics Dashboard"
+      "alt": "Case Study 1 - Sales Analytics Dashboard",
+      "caption": "Last 7 days — cost per purchase ≈ $0.38–$0.70 USD, daily budgets ≈ $7–$14 USD"
     },
     {
       "id": 2,
       "src": "/landingpage/sale2.png",
-      "alt": "Case Study 2 - Sales Analytics Dashboard"
+      "alt": "Case Study 2 - Sales Analytics Dashboard",
+      "caption": "Last 14 days — $3,600+ in sales, cost per purchase ≈ $0.41–$0.82 USD"
     },
     {
       "id": 3,
       "src": "/landingpage/sale3.png",
-      "alt": "Case Study 3 - Sales Analytics Dashboard"
+      "alt": "Case Study 3 - Sales Analytics Dashboard",
+      "caption": "Lifetime results — cost per purchase ≈ $0.53–$1.01 USD"
     },
     {
       "id": 4,
       "src": "/landingpage/sale4.png",
-      "alt": "Case Study 4 - Sales Analytics Dashboard"
+      "alt": "Case Study 4 - Sales Analytics Dashboard",
+      "caption": "Today's results — cost per purchase ≈ $0.36–$0.83 USD"
     }
   ]
 }
-
